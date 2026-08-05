@@ -102,7 +102,7 @@ rule minimap2:
     conda:
         "envs/minimap2.yaml"
     shell:"""
-        samtools fastq -T "*" {input.reads} 2>> {log} | minimap2 -a -x map-ont -y -t {threads} {input.ref} - 2>> {log} | samtools sort - -o {output.bam} >> {log} 2>&1
+        samtools fastq -T "*" {input.reads} 2>> {log} | minimap2 -a -x lr:hq -y -t {threads} {input.ref} - 2>> {log} | samtools sort - -o {output.bam} >> {log} 2>&1
         samtools index {output.bam} >> {log} 2>&1
     """
 
