@@ -1,5 +1,5 @@
 # Reference files
-ref: "/path/to/reference/genome.fa.gz"
+ref: "/path/to/reference/genome-mouse.fa.gz"
 ann: "/path/to/annotation/gencode.v45.gtf.gz"
 regions: "/path/to/regions/targets.bed"
 regulatory: "/path/to/highlights/promoters.bed"
