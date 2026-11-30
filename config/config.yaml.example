@@ -19,7 +19,7 @@ methylartist:
   mods: ["m", "h"]
 wakhan:
   cut_threshold: 50
-  contigs: chr1-22
+  contigs: chr1-19
 smoothtools:
   bin: 1000000
   chunk: 500000
@@ -28,35 +28,17 @@ smoothtools:
 
 # Samples hierarchical structure
 samples:
-  PATIENT1:
-    PATIENT1_normal:
-      bam: "/path/to/patient1/normal/bam"
-      colour: "#D40000"
+  MOUSE1:
+    MOUSE1_normal:
+      bam: /path/to/patient1/normal/bam
+      colour: '#0072B2'
       normal: True
-    PATIENT1_tumor:
-      bam: "/path/to/patient1/tumor/bam"
-      colour: "#3366CC"
-  PATIENT2:
-    PATIENT2_normal:
-      bam: "/path/to/patient2/normal/bam"
-      colour: "#D40000"
-      normal: True
-    PATIENT2_before_treatment:
-      bam: "/path/to/patient2/before_treatment/bam"
-      colour: "#3366CC"
-    PATIENT2_after_treatment:
-      bam: "/path/to/patient2/after_treatment/bam"
-      colour: "#009E73"
-  CELL_LINES:
-    wild_type:
-      bam: "/path/to/celllines/wildtype/bam"
-      colour: "#359B73"
-    knockout:
-      bam: "/path/to/celllines/knockout/bam"
-      colour: "#2271B2"
-    resistant:
-      bam: "/path/to/celllines/resistant/bam"
-      colour: "#3DB7E9"
+    MOUSE1_tumor:
+      bam: /path/to/patient1/tumor/bam
+      colour: '#D55E00'
+    MOUSE1_pancreas:
+      bam: /path/to/patient2/normal/bam
+      colour: '#009E73'
 
 # Resource specifications for different steps
 resources:
