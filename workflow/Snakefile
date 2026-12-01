@@ -21,36 +21,36 @@ with open(config["regions"]) as ifh:
 
 def input_main(wc):
     o = []
-    for patient in config["samples"]:
-        o.append(f"results/methylartist_scoredist/{patient}.svg")
+    for mouse in config["samples"]:
+        o.append(f"results/methylartist_scoredist/{mouse}.svg")
         normal=False
-        for sampleid in config["samples"][patient]:
-            s = config["samples"][patient][sampleid]
+        for sampleid in config["samples"][mouse]:
+            s = config["samples"][mouse][sampleid]
             if "normal" in s and s["normal"]:
                 normal = sampleid
-        for sampleid in config["samples"][patient]:
-            o.append(f"results/nanoplot/{patient}/{sampleid}/NanoPlot-report.html")
-            o.append(f"results/minimap2/{patient}/{sampleid}.cov")
-            o.append(f"results/mosdepth/{patient}/{sampleid}.mosdepth.global.dist.txt")
-            o.append(f"results/modkit/pileup/{patient}/{sampleid}.bed")
-            o.append(f"results/modkit/entropy/{patient}/{sampleid}/regions.bed")
-            o.append(f"results/modkit/calls/{patient}/{sampleid}.tsv")
-            o.append(f"results/sniffles/{patient}/{sampleid}.vcf.gz")
-            o.append(f"results/severus/{patient}/{sampleid}")
-            o.append(f"results/wakhan/{patient}/{sampleid}")
-            o.append(f"results/smoothcov/{patient}/{sampleid}.csv")
-            o.append(f"results/smoothmods/{patient}/{sampleid}.csv")
-            o.append(f"results/binsnvs/{patient}/{sampleid}.csv")
+        for sampleid in config["samples"][mouse]:
+            o.append(f"results/nanoplot/{mouse}/{sampleid}/NanoPlot-report.html")
+            o.append(f"results/minimap2/{mouse}/{sampleid}.cov")
+            o.append(f"results/mosdepth/{mouse}/{sampleid}.mosdepth.global.dist.txt")
+            o.append(f"results/modkit/pileup/{mouse}/{sampleid}.bed")
+            o.append(f"results/modkit/entropy/{mouse}/{sampleid}/regions.bed")
+            o.append(f"results/modkit/calls/{mouse}/{sampleid}.tsv")
+            o.append(f"results/sniffles/{mouse}/{sampleid}.vcf.gz")
+            o.append(f"results/severus/{mouse}/{sampleid}")
+            o.append(f"results/wakhan/{mouse}/{sampleid}")
+            o.append(f"results/smoothcov/{mouse}/{sampleid}.csv")
+            o.append(f"results/smoothmods/{mouse}/{sampleid}.csv")
+            o.append(f"results/binsnvs/{mouse}/{sampleid}.csv")
 
             if normal and normal != sampleid:
-                o.append(f"results/clairs/{patient}/{sampleid}/output.vcf.gz")
+                o.append(f"results/clairs/{mouse}/{sampleid}/output.vcf.gz")
     if config["methylartist"]["enabled"]:
-        for patient in config["samples"]:
+        for mouse in config["samples"]:
             for label in regions:
                 for modtype in config["methylartist"]["mods"]:
-                    o.append(f"results/methylartist/{patient}/{label}.{modtype}.png")
-                for sampleid in config["samples"][patient]:
-                    o.append(f"results/methylartist_phased/{patient}/{label}.{sampleid}.png")
+                    o.append(f"results/methylartist/{mouse}/{label}.{modtype}.png")
+                for sampleid in config["samples"][mouse]:
+                    o.append(f"results/methylartist_phased/{mouse}/{label}.{sampleid}.png")
     return o
 
 
@@ -61,13 +61,13 @@ rule main:
 
 rule qsfilter:
     input:
-        lambda wc: config["samples"][wc.patient][wc.sampleid]["bam"],
+        lambda wc: config["samples"][wc.mouse][wc.sampleid]["bam"],
     output:
-        "results/qsfilter/{patient}/{sampleid}.bam",
+        "results/qsfilter/{mouse}/{sampleid}.bam",
     log:
-        "logs/qsfilter/{patient}/{sampleid}.log",
+        "logs/qsfilter/{mouse}/{sampleid}.log",
     benchmark:
-        "logs/qsfilter/{patient}/{sampleid}.bmk"
+        "logs/qsfilter/{mouse}/{sampleid}.bmk"
     params:
         minq=config["minq"]
     threads: get_resource("qsfilter", "threads")
@@ -84,16 +84,16 @@ rule qsfilter:
 
 rule minimap2:
     input:
-        reads="results/qsfilter/{patient}/{sampleid}.bam",
+        reads="results/qsfilter/{mouse}/{sampleid}.bam",
         ref=lambda wc: config["ref"],
     output:
-        bam="results/minimap2/{patient}/{sampleid}.bam",
-        bai="results/minimap2/{patient}/{sampleid}.bam.bai"
+        bam="results/minimap2/{mouse}/{sampleid}.bam",
+        bai="results/minimap2/{mouse}/{sampleid}.bam.bai"
 
     log:
-        "logs/minimap2/{patient}/{sampleid}.log",
+        "logs/minimap2/{mouse}/{sampleid}.log",
     benchmark:
-        "logs/minimap2/{patient}/{sampleid}.bmk"
+        "logs/minimap2/{mouse}/{sampleid}.bmk"
     threads: get_resource("minimap2", "threads")
     resources:
         mem_mb=get_resource("minimap2", "mem_mb"),
@@ -109,13 +109,13 @@ rule minimap2:
 
 rule coverage:
     input:
-        "results/minimap2/{patient}/{sampleid}.bam",
+        "results/minimap2/{mouse}/{sampleid}.bam",
     output:
-        "results/minimap2/{patient}/{sampleid}.cov",
+        "results/minimap2/{mouse}/{sampleid}.cov",
     log:
-        "logs/coverage/{patient}/{sampleid}.log",
+        "logs/coverage/{mouse}/{sampleid}.log",
     benchmark:
-        "logs/coverage/{patient}/{sampleid}.bmk"
+        "logs/coverage/{mouse}/{sampleid}.bmk"
     resources:
         mem_mb=get_resource("coverage", "mem_mb"),
         runtime=get_resource("coverage", "runtime"),
@@ -129,14 +129,14 @@ rule coverage:
 
 rule nanoplot:
     input:
-    	"results/minimap2/{patient}/{sampleid}.bam",
+    	"results/minimap2/{mouse}/{sampleid}.bam",
     output:
-        folder = directory("results/nanoplot/{patient}/{sampleid}"),
-        report = "results/nanoplot/{patient}/{sampleid}/NanoPlot-report.html"
+        folder = directory("results/nanoplot/{mouse}/{sampleid}"),
+        report = "results/nanoplot/{mouse}/{sampleid}/NanoPlot-report.html"
     log:
-        "logs/nanoplot/{patient}/{sampleid}.log",
+        "logs/nanoplot/{mouse}/{sampleid}.log",
     benchmark:
-        "logs/nanoplot/{patient}/{sampleid}.bmk"
+        "logs/nanoplot/{mouse}/{sampleid}.bmk"
     threads: get_resource("nanoplot", "threads")
     conda:
         "envs/nanoplot.yaml"
@@ -152,17 +152,17 @@ rule nanoplot:
 
 rule clair3:
     input:
-        bam="results/minimap2/{patient}/{sampleid}.bam",
+        bam="results/minimap2/{mouse}/{sampleid}.bam",
         ref="results/decompress_ref/ref.fa",
         idx="results/decompress_ref/ref.fa.fai",
     output:
-        pileup="results/clair3/{patient}/{sampleid}/pileup.vcf.gz",
-        full="results/clair3/{patient}/{sampleid}/full_alignment.vcf.gz",
-        merge="results/clair3/{patient}/{sampleid}/merge_output.vcf.gz",
+        pileup="results/clair3/{mouse}/{sampleid}/pileup.vcf.gz",
+        full="results/clair3/{mouse}/{sampleid}/full_alignment.vcf.gz",
+        merge="results/clair3/{mouse}/{sampleid}/merge_output.vcf.gz",
     log:
-        "logs/clair3/{patient}/{sampleid}.log",
+        "logs/clair3/{mouse}/{sampleid}.log",
     benchmark:
-        "logs/clair3/{patient}/{sampleid}.bmk"
+        "logs/clair3/{mouse}/{sampleid}.bmk"
     threads: get_resource("clair3", "threads"),
     resources:
         mem_mb=get_resource("clair3", "mem_mb"),
@@ -185,12 +185,12 @@ rule clair3:
 
 rule filter_merge:
     input:
-        vcf="results/clair3/{patient}/{sampleid}/merge_output.vcf.gz",
+        vcf="results/clair3/{mouse}/{sampleid}/merge_output.vcf.gz",
     output:
-        vcf="results/clair3/{patient}/{sampleid}/filtered_merge_output.vcf.gz",
-        tbi="results/clair3/{patient}/{sampleid}/filtered_merge_output.vcf.gz.tbi",
+        vcf="results/clair3/{mouse}/{sampleid}/filtered_merge_output.vcf.gz",
+        tbi="results/clair3/{mouse}/{sampleid}/filtered_merge_output.vcf.gz.tbi",
     log:
-        "logs/filter_merge/{patient}/{sampleid}.log",
+        "logs/filter_merge/{mouse}/{sampleid}.log",
     conda: "envs/bcftools.yaml"
     shell: """
         bcftools filter -e 'QUAL<20' -s LowQual {input.vcf} -Oz -o {output.vcf} 2> {log}
@@ -200,16 +200,16 @@ rule filter_merge:
 
 rule whatshap_phase:
     input:
-        filtered_merge="results/clair3/{patient}/{sampleid}/filtered_merge_output.vcf.gz",
-        bam="results/minimap2/{patient}/{sampleid}.bam",
+        filtered_merge="results/clair3/{mouse}/{sampleid}/filtered_merge_output.vcf.gz",
+        bam="results/minimap2/{mouse}/{sampleid}.bam",
         ref="results/decompress_ref/ref.fa",
     output:
-        phased_vcf="results/clair3/{patient}/{sampleid}/phased_filtered_merge_output.vcf.gz",
-        tbi="results/clair3/{patient}/{sampleid}/phased_filtered_merge_output.vcf.gz.tbi",
+        phased_vcf="results/clair3/{mouse}/{sampleid}/phased_filtered_merge_output.vcf.gz",
+        tbi="results/clair3/{mouse}/{sampleid}/phased_filtered_merge_output.vcf.gz.tbi",
     log:
-        "logs/whatshap/{patient}/{sampleid}_phase.log",
+        "logs/whatshap/{mouse}/{sampleid}_phase.log",
     benchmark:
-        "logs/whatshap/{patient}/{sampleid}_phase.bmk",
+        "logs/whatshap/{mouse}/{sampleid}_phase.bmk",
     threads: get_resource("whatshap_phase", "threads"),
     resources:
         mem_mb=get_resource("whatshap_phase", "mem_mb"),
@@ -231,17 +231,17 @@ rule whatshap_phase:
 
 rule whatshap_haplotag:
     input:
-        phased_vcf="results/clair3/{patient}/{sampleid}/phased_filtered_merge_output.vcf.gz",
-        bam="results/minimap2/{patient}/{sampleid}.bam",
+        phased_vcf="results/clair3/{mouse}/{sampleid}/phased_filtered_merge_output.vcf.gz",
+        bam="results/minimap2/{mouse}/{sampleid}.bam",
         ref="results/decompress_ref/ref.fa",
     output:
-        phased_bam="results/clair3/{patient}/{sampleid}/phased_output.bam",
-        bai="results/clair3/{patient}/{sampleid}/phased_output.bam.bai",
-        hp_list="results/clair3/{patient}/{sampleid}/haplotag_list.tsv",
+        phased_bam="results/clair3/{mouse}/{sampleid}/phased_output.bam",
+        bai="results/clair3/{mouse}/{sampleid}/phased_output.bam.bai",
+        hp_list="results/clair3/{mouse}/{sampleid}/haplotag_list.tsv",
     log:
-        "logs/whatshap/{patient}/{sampleid}_haplotag.log",
+        "logs/whatshap/{mouse}/{sampleid}_haplotag.log",
     benchmark:
-        "logs/whatshap/{patient}/{sampleid}_haplotag.bmk",
+        "logs/whatshap/{mouse}/{sampleid}_haplotag.bmk",
     threads: get_resource("whatshap_haplotag", "threads"),
     resources:
         mem_mb=get_resource("whatshap_haplotag", "mem_mb"),
@@ -266,27 +266,27 @@ rule whatshap_haplotag:
 def get_normal_bam(wc):
     """use 'normal' sample as control if available"""
 
-    for sample in config["samples"][wc.patient]:
-        s = config["samples"][wc.patient][sample]
-        # check that there's a control sample for the patient, and that it's not
+    for sample in config["samples"][wc.mouse]:
+        s = config["samples"][wc.mouse][sample]
+        # check that there's a control sample for the mouse, and that it's not
         # the same sample as the target
         if sample != wc.sampleid and "normal" in s and s["normal"]:
-            return f"results/minimap2/{wc.patient}/{sample}.bam"
+            return f"results/minimap2/{wc.mouse}/{sample}.bam"
 
     raise ValueError("Couldn't locate normal sample")
 
 
 rule clairs:
     input:
-        bam_tumour="results/minimap2/{patient}/{sampleid}.bam",
-        bam_normal = lambda wc : get_normal_bam,
+        bam_tumour="results/minimap2/{mouse}/{sampleid}.bam",
+        bam_normal=get_normal_bam,
         ref="results/decompress_ref/ref.fa",
     output:
-        "results/clairs/{patient}/{sampleid}/output.vcf.gz"
+        "results/clairs/{mouse}/{sampleid}/output.vcf.gz"
     log:
-        "logs/clairs/{patient}/{sampleid}.log",
+        "logs/clairs/{mouse}/{sampleid}.log",
     benchmark:
-        "logs/clairs/{patient}/{sampleid}.bmk",
+        "logs/clairs/{mouse}/{sampleid}.bmk",
     threads: get_resource("clairs", "threads")
     resources:
         mem_mb=get_resource("clairs", "mem_mb"),
@@ -311,14 +311,14 @@ rule clairs:
 
 rule sniffles:
     input:
-        bam="results/minimap2/{patient}/{sampleid}.bam",
+        bam="results/minimap2/{mouse}/{sampleid}.bam",
         ref="results/decompress_ref/ref.fa",
     output:
-        vcf="results/sniffles/{patient}/{sampleid}.vcf.gz",
+        vcf="results/sniffles/{mouse}/{sampleid}.vcf.gz",
     log:
-        "logs/sniffles/{patient}/{sampleid}.log",
+        "logs/sniffles/{mouse}/{sampleid}.log",
     benchmark:
-        "logs/sniffles/{patient}/{sampleid}.bmk"
+        "logs/sniffles/{mouse}/{sampleid}.bmk"
     threads: get_resource("sniffles", "threads"),
     resources:
         mem_mb=get_resource("sniffles", "mem_mb"),
@@ -339,32 +339,39 @@ rule sniffles:
 def get_normal_severus(wc):
     """use 'normal' sample as control if available"""
 
-    for sample in config["samples"][wc.patient]:
-        s = config["samples"][wc.patient][sample]
-        # check that there's a control sample for the patient, and that it's not
+    for sample in config["samples"][wc.mouse]:
+        s = config["samples"][wc.mouse][sample]
+        # check that there's a control sample for the mouse, and that it's not
         # the same sample as the target
         if sample != wc.sampleid and "normal" in s and s["normal"]:
-            return f" --control-bam results/clair3/{wc.patient}/{sample}/phased_output.bam"
+            return f" --control-bam results/clair3/{wc.mouse}/{sample}/phased_output.bam"
     return ""
+
+
+def get_vntr_arg(wc):
+    """add --vntr-bed only if a VNTR file is provided in the config"""
+
+    vntrs = config.get("severus_vntrs")
+    return f"--vntr-bed {vntrs}" if vntrs else ""
 
 
 rule severus:
     input:
-        vcf="results/clair3/{patient}/{sampleid}/phased_filtered_merge_output.vcf.gz",
-        bam_tumour="results/clair3/{patient}/{sampleid}/phased_output.bam",
+        vcf="results/clair3/{mouse}/{sampleid}/phased_filtered_merge_output.vcf.gz",
+        bam_tumour="results/clair3/{mouse}/{sampleid}/phased_output.bam",
     output:
-        directory("results/severus/{patient}/{sampleid}")
+        directory("results/severus/{mouse}/{sampleid}")
     log:
-        "logs/severus/{patient}/{sampleid}.log",
+        "logs/severus/{mouse}/{sampleid}.log",
     benchmark:
-        "logs/severus/{patient}/{sampleid}.bmk"
+        "logs/severus/{mouse}/{sampleid}.bmk"
     threads: get_resource("severus", "threads"),
     resources:
         mem_mb=get_resource("severus", "mem_mb"),
         runtime=get_resource("severus", "runtime"),
         slurm_partition=get_resource("severus", "partition"),
     params:
-        vntrs=config["severus_vntrs"],
+        vntrs=get_vntr_arg,
         bam_normal=get_normal_severus,
     conda: "envs/severus.yaml"
     shell: """
@@ -375,7 +382,7 @@ rule severus:
             --out-dir {output}  \
             -t {threads} \
             --phasing-vcf {input.vcf} \
-            --vntr-bed {params.vntrs} &> {log}
+            {params.vntrs} &> {log}
     """
 
 
@@ -383,42 +390,42 @@ def get_vcf_normal_phased(wc):
     """use the 'normal' sample for tumor-normal mode; if not available, 
     use tumor-only mode"""
 
-    for sample in config["samples"][wc.patient]:
-        s = config["samples"][wc.patient][sample]
-        # check that there's a control sample for the patient, and that it's not
+    for sample in config["samples"][wc.mouse]:
+        s = config["samples"][wc.mouse][sample]
+        # check that there's a control sample for the mouse, and that it's not
         # the same sample as the target
         if "normal" in s and s["normal"] and sample != wc.sampleid:
-            return f" --normal-phased-vcf results/clair3/{wc.patient}/{sample}/phased_filtered_merge_output.vcf.gz"
+            return f" --normal-phased-vcf results/clair3/{wc.mouse}/{sample}/phased_filtered_merge_output.vcf.gz"
     
-    return f" --tumor-phased-vcf results/clair3/{wc.patient}/{wc.sampleid}/phased_filtered_merge_output.vcf.gz"
+    return f" --tumor-phased-vcf results/clair3/{wc.mouse}/{wc.sampleid}/phased_filtered_merge_output.vcf.gz"
 
 
 def get_breakpoints(wc):
     """use severus_somatic.vcf for tumor-normal mode; 
     if not available, use severus_all.vcf"""
 
-    for sample in config["samples"][wc.patient]:
-        s = config["samples"][wc.patient][sample]
-        # check that there's a control sample for the patient, and that it's not
+    for sample in config["samples"][wc.mouse]:
+        s = config["samples"][wc.mouse][sample]
+        # check that there's a control sample for the mouse, and that it's not
         # the same sample as the target
         if sample != wc.sampleid and "normal" in s and s["normal"]:
-            return f"--breakpoints results/severus/{wc.patient}/{wc.sampleid}/somatic_SVs/severus_somatic.vcf"
+            return f"--breakpoints results/severus/{wc.mouse}/{wc.sampleid}/somatic_SVs/severus_somatic.vcf"
 
-    return f" --breakpoints results/severus/{wc.patient}/{wc.sampleid}/all_SVs/severus_all.vcf"  
+    return f" --breakpoints results/severus/{wc.mouse}/{wc.sampleid}/all_SVs/severus_all.vcf"  
 
 
 rule wakhan:
     input:
-        bam_tumour="results/minimap2/{patient}/{sampleid}.bam",
+        bam_tumour="results/minimap2/{mouse}/{sampleid}.bam",
         ref="results/decompress_ref/ref.fa",
-        severus_dir="results/severus/{patient}/{sampleid}",
+        severus_dir="results/severus/{mouse}/{sampleid}",
         target_genes=config["wakhan_targets"]
     output:
-        directory("results/wakhan/{patient}/{sampleid}")
+        directory("results/wakhan/{mouse}/{sampleid}")
     log:
-        "logs/wakhan/{patient}/{sampleid}.log"
+        "logs/wakhan/{mouse}/{sampleid}.log"
     benchmark:
-        "logs/wakhan/{patient}/{sampleid}.bmk"
+        "logs/wakhan/{mouse}/{sampleid}.bmk"
     threads: get_resource("wakhan", "threads")
     resources:
         mem_mb=get_resource("wakhan", "mem_mb"),
@@ -449,8 +456,8 @@ rule wakhan:
 
 
 def get_bams(wc):
-        for sampleid in config["samples"][wc.patient]:
-            yield f"results/minimap2/{wc.patient}/{sampleid}.bam"
+        for sampleid in config["samples"][wc.mouse]:
+            yield f"results/minimap2/{wc.mouse}/{sampleid}.bam"
 
 
 rule methylartist_scoredist:
@@ -458,11 +465,11 @@ rule methylartist_scoredist:
         bams=get_bams,
         ref="results/decompress_ref/ref.fa",
     output:
-        "results/methylartist_scoredist/{patient}.svg",
+        "results/methylartist_scoredist/{mouse}.svg",
     log:
-        "logs/methylartist_scoredist/{patient}.log",
+        "logs/methylartist_scoredist/{mouse}.log",
     benchmark:
-        "logs/methylartist_scoredist/{patient}.bmk"
+        "logs/methylartist_scoredist/{mouse}.bmk"
     resources:
         mem_mb=get_resource("methylartist_scoredist", "mem_mb"),
         runtime=get_resource("methylartist_scoredist", "runtime"),
@@ -479,18 +486,18 @@ rule methylartist_scoredist:
 
 rule mosdepth:
     input:
-        bam="results/minimap2/{patient}/{sampleid}.bam",
-        bai="results/minimap2/{patient}/{sampleid}.bam.bai",
+        bam="results/minimap2/{mouse}/{sampleid}.bam",
+        bai="results/minimap2/{mouse}/{sampleid}.bam.bai",
     output:
-        "results/mosdepth/{patient}/{sampleid}.mosdepth.global.dist.txt",
-        "results/mosdepth/{patient}/{sampleid}.mosdepth.region.dist.txt",
-        "results/mosdepth/{patient}/{sampleid}.per-base.bed.gz",
-        "results/mosdepth/{patient}/{sampleid}.regions.bed.gz",
-        summary="results/mosdepth/{patient}/{sampleid}.mosdepth.summary.txt",
+        "results/mosdepth/{mouse}/{sampleid}.mosdepth.global.dist.txt",
+        "results/mosdepth/{mouse}/{sampleid}.mosdepth.region.dist.txt",
+        "results/mosdepth/{mouse}/{sampleid}.per-base.bed.gz",
+        "results/mosdepth/{mouse}/{sampleid}.regions.bed.gz",
+        summary="results/mosdepth/{mouse}/{sampleid}.mosdepth.summary.txt",
     log:
-        "logs/mosdepth/{patient}/{sampleid}.log",
+        "logs/mosdepth/{mouse}/{sampleid}.log",
     benchmark:
-        "logs/mosdepth/{patient}/{sampleid}.bmk"
+        "logs/mosdepth/{mouse}/{sampleid}.bmk"
     threads: get_resource("mosdepth", "threads")
     resources:
         mem_mb=get_resource("mosdepth", "mem_mb"),
@@ -505,15 +512,15 @@ rule mosdepth:
 
 rule modkit_pileup:
     input:
-        bam="results/minimap2/{patient}/{sampleid}.bam",
-        bai="results/minimap2/{patient}/{sampleid}.bam.bai",
+        bam="results/minimap2/{mouse}/{sampleid}.bam",
+        bai="results/minimap2/{mouse}/{sampleid}.bam.bai",
     output:
-        bed="results/modkit/pileup/{patient}/{sampleid}.bed",
+        bed="results/modkit/pileup/{mouse}/{sampleid}.bed",
     log:
-        o="logs/modkit/pileup/{patient}/{sampleid}.log",
-        d="logs/modkit/pileup/{patient}/{sampleid}.dbg",
+        o="logs/modkit/pileup/{mouse}/{sampleid}.log",
+        d="logs/modkit/pileup/{mouse}/{sampleid}.dbg",
     benchmark:
-        "logs/modkit/pileup/{patient}/{sampleid}.bmk"
+        "logs/modkit/pileup/{mouse}/{sampleid}.bmk"
     conda: "envs/modkit.yaml"
     threads: get_resource("modkit_pileup", "threads"),
     resources:
@@ -541,18 +548,18 @@ rule regulatory_noname:
 
 rule modkit_entropy:
     input:
-        bam="results/minimap2/{patient}/{sampleid}.bam",
-        bai="results/minimap2/{patient}/{sampleid}.bam.bai",
+        bam="results/minimap2/{mouse}/{sampleid}.bam",
+        bai="results/minimap2/{mouse}/{sampleid}.bam.bai",
         ref="results/decompress_ref/ref.fa",
         regions=config["regulatory"],
     output:
-        regions="results/modkit/entropy/{patient}/{sampleid}/regions.bed",
-        windows="results/modkit/entropy/{patient}/{sampleid}/windows.bedgraph",
+        regions="results/modkit/entropy/{mouse}/{sampleid}/regions.bed",
+        windows="results/modkit/entropy/{mouse}/{sampleid}/windows.bedgraph",
     log:
-        o="logs/modkit/entropy/{patient}/{sampleid}.log",
-        d="logs/modkit/entropy/{patient}/{sampleid}.dbg",
+        o="logs/modkit/entropy/{mouse}/{sampleid}.log",
+        d="logs/modkit/entropy/{mouse}/{sampleid}.dbg",
     benchmark:
-        "logs/modkit/entropy/{patient}/{sampleid}.bmk"
+        "logs/modkit/entropy/{mouse}/{sampleid}.bmk"
     conda: "envs/modkit.yaml"
     threads: get_resource("modkit_entropy", "threads"),
     resources:
@@ -576,17 +583,17 @@ rule modkit_entropy:
 
 rule modkit_extract_calls:
     input:
-        bam="results/minimap2/{patient}/{sampleid}.bam",
-        bai="results/minimap2/{patient}/{sampleid}.bam.bai",
+        bam="results/minimap2/{mouse}/{sampleid}.bam",
+        bai="results/minimap2/{mouse}/{sampleid}.bam.bai",
         ref="results/decompress_ref/ref.fa",
         regulatory="results/regulatory_noname/regions.bed"
     output:
-        tsv="results/modkit/calls/{patient}/{sampleid}.tsv",
+        tsv="results/modkit/calls/{mouse}/{sampleid}.tsv",
     log:
-        o="logs/modkit/calls/{patient}/{sampleid}.log",
-        d="logs/modkit/calls/{patient}/{sampleid}.dbg",
+        o="logs/modkit/calls/{mouse}/{sampleid}.log",
+        d="logs/modkit/calls/{mouse}/{sampleid}.dbg",
     benchmark:
-        "logs/modkit/calls/{patient}/{sampleid}.bmk"
+        "logs/modkit/calls/{mouse}/{sampleid}.bmk"
     conda: "envs/modkit.yaml"
     threads: get_resource("modkit_extract_calls", "threads"),
     resources:
@@ -630,7 +637,7 @@ def get_colored_bams(wc, input):
     for bam in input.bams:
         sid = os.path.splitext(os.path.basename(bam))[0]
         try:
-            colour = config["samples"][wc.patient][sid]["colour"]
+            colour = config["samples"][wc.mouse][sid]["colour"]
             bamc.append(f"{bam}:{colour}")
         except KeyError:
             bamc.append(bam)
@@ -648,12 +655,12 @@ rule methylartist:
         ref="results/decompress_ref/ref.fa",
         hl="results/regulatory_noname/regions.bed",
     output:
-        png="results/methylartist/{patient}/{label}.{modtype}.png"
+        png="results/methylartist/{mouse}/{label}.{modtype}.png"
     log:
-        o="logs/methylartist/{patient}/{label}.{modtype}.out",
-        e="logs/methylartist/{patient}/{label}.{modtype}.err",
+        o="logs/methylartist/{mouse}/{label}.{modtype}.out",
+        e="logs/methylartist/{mouse}/{label}.{modtype}.err",
     benchmark:
-        "logs/methylartist/{patient}/{label}.{modtype}.bmk"
+        "logs/methylartist/{mouse}/{label}.{modtype}.bmk"
     params:
         reg=get_region,
         bams=get_colored_bams,
@@ -683,17 +690,17 @@ rule methylartist:
 
 rule methylartist_phased:
     input:
-        bam="results/clair3/{patient}/{sampleid}/phased_output.bam",
+        bam="results/clair3/{mouse}/{sampleid}/phased_output.bam",
         ann=config["ann"],
         ref="results/decompress_ref/ref.fa",
         hl="results/regulatory_noname/regions.bed",
     output:
-        png="results/methylartist_phased/{patient}/{label}.{sampleid}.png"
+        png="results/methylartist_phased/{mouse}/{label}.{sampleid}.png"
     log:
-        o="logs/methylartist_phased/{patient}/{label}.{sampleid}.out",
-        e="logs/methylartist_phased/{patient}/{label}.{sampleid}.err",
+        o="logs/methylartist_phased/{mouse}/{label}.{sampleid}.out",
+        e="logs/methylartist_phased/{mouse}/{label}.{sampleid}.err",
     benchmark:
-        "logs/methylartist_phased/{patient}/{label}.{sampleid}.bmk"
+        "logs/methylartist_phased/{mouse}/{label}.{sampleid}.bmk"
     params:
         reg=get_region,
     conda: "envs/methylartist.yaml"
@@ -721,13 +728,13 @@ rule methylartist_phased:
 
 rule smoothcov:
     input:
-        bed="results/mosdepth/{patient}/{sampleid}.per-base.bed.gz"
+        bed="results/mosdepth/{mouse}/{sampleid}.per-base.bed.gz"
     output:
-        "results/smoothcov/{patient}/{sampleid}.csv"
+        "results/smoothcov/{mouse}/{sampleid}.csv"
     log:
-        "logs/smoothcov/{patient}/{sampleid}.log"
+        "logs/smoothcov/{mouse}/{sampleid}.log"
     benchmark:
-        "logs/smoothcov/{patient}/{sampleid}.bmk"
+        "logs/smoothcov/{mouse}/{sampleid}.bmk"
     resources:
         mem_mb=get_resource("smoothcov", "mem_mb"),
         runtime=get_resource("smoothcov", "runtime"),
@@ -745,13 +752,13 @@ rule smoothcov:
 
 rule smoothmods:
     input:
-        bed="results/modkit/pileup/{patient}/{sampleid}.bed"
+        bed="results/modkit/pileup/{mouse}/{sampleid}.bed"
     output:
-        "results/smoothmods/{patient}/{sampleid}.csv"
+        "results/smoothmods/{mouse}/{sampleid}.csv"
     log:
-        "logs/smoothmods/{patient}/{sampleid}.log"
+        "logs/smoothmods/{mouse}/{sampleid}.log"
     benchmark:
-        "logs/smoothmods/{patient}/{sampleid}.bmk"
+        "logs/smoothmods/{mouse}/{sampleid}.bmk"
     resources:
         mem_mb=get_resource("smoothmods", "mem_mb"),
         runtime=get_resource("smoothmods", "runtime"),
@@ -767,13 +774,13 @@ rule smoothmods:
 
 rule binsnvs:
     input:
-        vcf="results/clair3/{patient}/{sampleid}/phased_filtered_merge_output.vcf.gz"
+        vcf="results/clair3/{mouse}/{sampleid}/phased_filtered_merge_output.vcf.gz"
     output:
-        "results/binsnvs/{patient}/{sampleid}.csv"
+        "results/binsnvs/{mouse}/{sampleid}.csv"
     log:
-        "logs/binsnvs/{patient}/{sampleid}.log"
+        "logs/binsnvs/{mouse}/{sampleid}.log"
     benchmark:
-        "logs/binsnvs/{patient}/{sampleid}.bmk"
+        "logs/binsnvs/{mouse}/{sampleid}.bmk"
     resources:
         mem_mb=get_resource("binsnvs", "mem_mb"),
         runtime=get_resource("binsnvs", "runtime"),
