@@ -35,7 +35,7 @@ methylartist:
   mods: ["m", "h"]
 wakhan:
   cut_threshold: 50
-  contigs: chr1-19
+  contigs: chr1-19,chrX
 smoothtools:
   bin: 1000000
   chunk: 500000
