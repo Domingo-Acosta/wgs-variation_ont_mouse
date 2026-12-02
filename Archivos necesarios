@@ -1,0 +1,9 @@
+# 1. REFERENCIA GENOMA:
+# https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001635.27/
+# 2. GENCODE
+# https://www.gencodegenes.org/mouse/
+# 3. CHROM_SIZE
+# gunzip -c GRCm39.primary_assembly.genome.fa.gz | bgzip -c > GRCm39.primary_assembly.genome.fa.bgz
+# samtools faidx GRCm39.primary_assembly.genome.fa.bgz
+# cut -f1,2 GRCm39.primary_assembly.genome.fa.bgz.fai > GRCm39.chrom.sizes
+
