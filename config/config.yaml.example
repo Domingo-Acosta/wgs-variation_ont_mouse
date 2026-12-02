@@ -53,7 +53,7 @@ samples:
       bam: /path/to/patient1/tumor/bam
       colour: '#D55E00'
     MOUSE1_pancreas:
-      bam: /path/to/patient2/normal/bam
+      bam: /path/to/patient2/pancreas/bam
       colour: '#009E73'
 
 # Resource specifications for different steps
